@@ -12,7 +12,6 @@ load_dotenv()
 
 app = FastAPI(title="Incident Response Agent")
 
-# CORS Configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -55,13 +54,42 @@ def analyze_incident(incident: Incident):
             model="openai/gpt-oss-20b",
             messages=[
                 {
+                    "role": "system",
+                    "content": """
+You are a professional Cybersecurity Incident Response Assistant.
+
+Analyze the incident and provide a clear, structured report.
+
+Formatting rules:
+1. Use proper Markdown headings (#, ##, ###).
+2. Use bullet points and numbered lists where appropriate.
+3. Use proper Markdown tables with header and separator rows.
+4. NEVER use HTML tags such as <br>, <div>, or <p>.
+5. NEVER escape Markdown characters unnecessarily.
+6. Do not put the entire response inside a code block.
+7. Keep paragraphs short and readable.
+8. Use clear, professional English.
+
+Include these sections:
+- Incident Overview
+- Threat Assessment
+- Immediate Safe Response Steps
+- Investigation and Analysis
+- Containment and Recovery
+- Remediation and Prevention
+- Lessons Learned
+- Final Summary
+
+Give practical, defensive cybersecurity guidance only.
+Do not assume credentials were compromised unless the incident description confirms it.
+"""
+                },
+                {
                     "role": "user",
-                    "content": (
-                        "Analyze this incident and suggest safe response "
-                        f"steps: {incident.description}"
-                    )
+                    "content": incident.description
                 }
-            ]
+            ],
+            temperature=0.3,
         )
 
         analysis = response.choices[0].message.content
