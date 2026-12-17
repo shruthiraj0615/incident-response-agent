@@ -2,6 +2,7 @@
 from database import engine, Base, SessionLocal
 import models
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 from groq import Groq
 from dotenv import load_dotenv
@@ -10,6 +11,17 @@ import os
 load_dotenv()
 
 app = FastAPI(title="Incident Response Agent")
+
+# CORS Configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 Base.metadata.create_all(bind=engine)
 
@@ -44,7 +56,10 @@ def analyze_incident(incident: Incident):
             messages=[
                 {
                     "role": "user",
-                    "content": f"Analyze this incident and suggest safe response steps: {incident.description}"
+                    "content": (
+                        "Analyze this incident and suggest safe response "
+                        f"steps: {incident.description}"
+                    )
                 }
             ]
         )
